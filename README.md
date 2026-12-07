@@ -28,11 +28,10 @@ Other findings included username enumeration, directory listing, and PDF metadat
 | ID | Finding | Severity | CWE |
 |:--|:--|:--|:--|
 | **F-01** | SQL Injection — Patient Portal Authentication Bypass | **Critical** | CWE-89 |
-| **F-02** | Unauthenticated Database Backup Disclosure | **High** | CWE-538 |
-| **F-03** | Weak Password Protection on Patient PDFs | **High** | CWE-521 |
-| **F-04** | Sensitive PDF Metadata Disclosure | **Medium** | CWE-200 |
-| **F-05** | Username Enumeration | **Low** | CWE-204 |
-| **F-06** | Directory Listing on Legacy Directory | **Low** | CWE-548 |
+| **F-02** | Weak Password Protection on Patient PDFs | **High** | CWE-521 |
+| **F-03** | Sensitive PDF Metadata Disclosure | **Medium** | CWE-200 |
+| **F-04** | Username Enumeration | **Low** | CWE-204 |
+| **F-05** | Directory Listing on Legacy Directory | **Low** | CWE-548 |
 
 ---
 
@@ -49,7 +48,6 @@ Other findings included username enumeration, directory listing, and PDF metadat
 | **WHOIS, WhatWeb** | Domain intelligence and web-technology fingerprinting |
 | **cURL** | HTTP inspection, directory discovery, authentication testing and backup retrieval |
 | **Firefox** | Manual login testing, portal verification and evidence collection |
-| **grep, awk** | Database schema inspection and metadata-to-record correlation |
 | **Networkwalks Hash Calculator** | Extraction of PDF-specific `$pdf$` hashes |
 | **Networkwalks Password Cracker** | Dictionary-based PDF password testing |
 | **John the Ripper, RockYou** | Offline hash extraction and password recovery verification |
@@ -104,7 +102,7 @@ Different authentication error messages disclosed whether a username existed.
 
 **Figure 05 — Username enumeration and authentication responses**
 
-![Different login responses with authentication-error evidence](evidence/03-initial-access/username-enumeration-and-sql-error.png)
+![Different login responses with authentication-error evidence](sqlinjection1.png)
 
 #### F-01 — SQL Injection Authentication Bypass
 
@@ -122,11 +120,11 @@ admin' --
 
 **Figure 06 — SQL syntax error disclosed by the patient login**
 
-![Patient login displaying a MySQL syntax error](evidence/03-initial-access/login-input-and-sql-error.png)
+![Patient login displaying a MySQL syntax error](sqlinjection.png)
 
 **Figure 07 — Patient portal access and available pathology reports**
 
-![Patient portal showing three downloadable pathology reports](evidence/03-initial-access/patient-portal-access.png)
+![Patient portal showing three downloadable pathology reports](patientsresultsdocument.png)
 
 **Impact:** The authentication weakness permitted access to protected portal functionality and retrieval of the encrypted pathology reports. Access to those reports is documented as the impact of F-01, not counted as a separate independently verified authorization flaw.
 
@@ -154,7 +152,7 @@ The `$pdf$` hashes were also extracted with **Networkwalks Hash Calculator** and
 
 **Figure 08 — PDF hash extraction using Networkwalks Hash Calculator**
 
-![PDF password hash extraction](evidence/04-document-security/pdf-hash-extraction.png)
+![PDF password hash extraction](.png)
 
 **John the Ripper verification — Report 3**
 
@@ -178,22 +176,22 @@ The PDF permissions field required conversion from its unsigned representation b
 
 **Figure 09 — Report 1 password recovery**
 
-![Report 1 dictionary password recovery](evidence/04-document-security/password-test-report-one.png)
+![Report 1 dictionary password recovery](password1document.png)
 
 **Figure 10 — Report 2 password recovery**
 
-![Report 2 dictionary password recovery](evidence/04-document-security/password-test-report-two.png)
+![Report 2 dictionary password recovery](document2password.png)
 
 **Figure 11 — Report 3 password recovery**
 
-![Report 3 dictionary password recovery](evidence/04-document-security/password-test-report-three.png)
+![Report 3 dictionary password recovery](document3pass.png)
 
 **Opened report evidence — three PDFs**
 
 <p align="center">
-  <a href="evidence/04-document-security/decrypted-report-one.png"><img src="evidence/04-document-security/decrypted-report-one.png" alt="Opened pathology report 1" width="32%"></a>
-  <a href="evidence/04-document-security/decrypted-report-two.png"><img src="evidence/04-document-security/decrypted-report-two.png" alt="Opened pathology report 2" width="32%"></a>
-  <a href="evidence/04-document-security/decrypted-report-three.png"><img src="evidence/04-document-security/decrypted-report-three.png" alt="Opened pathology report 3" width="32%"></a>
+  <a href="reportevidence1.png"><img src="reportevidence1.png" alt="Opened pathology report 1" width="32%"></a>
+  <a href="reportevidece2.png"><img src="reportevidece2.png" alt="Opened pathology report 2" width="32%"></a>
+  <a href="reportevidece3.png"><img src="reportevidece3.png" alt="Opened pathology report 3" width="32%"></a>
 </p>
 
 <p align="center"><sub>Figure 12 — Report 1</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <sub>Figure 13 — Report 2</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <sub>Figure 14 — Report 3</sub></p>
@@ -236,7 +234,7 @@ grep -Fi 'j.malik' ~/mediroza_db_backup_2019.sql | awk -F"'" '{print "Name:", $2
 
 **Figure 15 — PDF metadata and matching staff database record**
 
-![PDF metadata and matching IT staff record](evidence/05-metadata/metadata-and-backup-correlation.png)
+![PDF metadata and matching IT staff record](exiftool3.png)
 
 **Impact:** Document metadata disclosed an internal identifier, software details and a backup-directory reference, strengthening the connection between the separate findings.
 
@@ -247,11 +245,10 @@ grep -Fi 'j.malik' ~/mediroza_db_backup_2019.sql | awk -F"'" '{print "Name:", $2
 | Finding | Recommended action |
 |:--|:--|
 | **F-01 — SQL Injection** | Replace string-built queries with parameterized statements, verify passwords separately and consistently, suppress database error details and regression-test authentication. |
-| **F-02 — Exposed Database Backup** | Remove SQL dumps from publicly served directories; restrict backup storage and review exposed deployment artifacts. |
-| **F-03 — Weak PDF Passwords** | Enforce strong, unique document passwords and authenticated, user-specific access to downloads. |
-| **F-04 — PDF Metadata** | Strip internal author identifiers, comments and unnecessary software metadata before distributing reports. |
-| **F-05 — Username Enumeration** | Use the same error response for failed logins; apply rate limiting and monitoring. |
-| **F-06 — Directory Listing** | Disable directory indexing and restrict legacy paths. |
+| **F-02 — Weak PDF Passwords** | Enforce strong, unique document passwords and authenticated, user-specific access to downloads. |
+| **F-03 — PDF Metadata** | Strip internal author identifiers, comments and unnecessary software metadata before distributing reports. |
+| **F-04 — Username Enumeration** | Use the same error response for failed logins; apply rate limiting and monitoring. |
+| **F-05 — Directory Listing** | Disable directory indexing and restrict legacy paths. |
 
 **Remediation priority:** Fix authentication and remove the public backup first, followed by report security and information-disclosure weaknesses.
 
