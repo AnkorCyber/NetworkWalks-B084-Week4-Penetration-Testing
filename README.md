@@ -52,7 +52,7 @@ Other findings included username enumeration, directory listing, and PDF metadat
 | **grep, awk** | Database schema inspection and metadata-to-record correlation |
 | **Networkwalks Hash Calculator** | Extraction of PDF-specific `$pdf$` hashes |
 | **Networkwalks Password Cracker** | Dictionary-based PDF password testing |
-| **pdf2john, John the Ripper, RockYou** | Offline hash extraction and password recovery verification |
+| **John the Ripper, RockYou** | Offline hash extraction and password recovery verification |
 | **qpdf, ExifTool** | Document decryption, encryption checks and metadata examination |
 
 ---
@@ -74,51 +74,8 @@ curl -s https://medirozahospital.com/robots.txt
 
 **Figure 01 — WHOIS, web fingerprinting and `robots.txt` discovery**
 
-![Reconnaissance: WHOIS information and robots.txt](evidence/01-reconnaissance/site-and-path-discovery.png)
+![Reconnaissance: WHOIS information and robots.txt](whois,curl.png)
 
-### Phase 2 — Scanning & Enumeration
-
-**Objective:** Inspect the discovered legacy directory and assess the exposure of its contents.
-
-#### F-06 — Directory Listing
-
-```bash
-curl -s https://medirozahospital.com/old/
-```
-
-**Result:** The `/old/` directory returned an index listing that disclosed `mediroza_db_backup_2019.sql`.
-
-#### F-02 — Unauthenticated Database Backup Disclosure
-
-```bash
-curl -I https://medirozahospital.com/old/mediroza_db_backup_2019.sql
-wget https://medirozahospital.com/old/mediroza_db_backup_2019.sql
-```
-
-**Result:** The backup was accessible without authentication (`HTTP 200`, `text/x-sql`; **6,346 bytes**).
-
-**Figure 02 — Exposed directory listing and database backup retrieval**
-
-![Legacy directory listing and SQL backup retrieval](evidence/02-enumeration/backup-directory-and-download.png)
-
-**Database inspection**
-
-```bash
-grep 'CREATE TABLE' mediroza_db_backup_2019.sql
-less -S mediroza_db_backup_2019.sql
-```
-
-The backup contained a `staff` table (**30 records**) and a `shareholders` table (**10 records**). Exposed fields included names, contact details, national identifiers, salaries and ownership information.
-
-**Figure 03 — Staff table structure and populated records**
-
-![SQL backup: staff table structure and records](evidence/02-enumeration/database-staff-evidence.png)
-
-**Figure 04 — Shareholder table structure and populated records**
-
-![SQL backup: shareholder table structure and records](evidence/02-enumeration/database-shareholder-evidence.png)
-
-**Impact:** Public access to the database backup disclosed sensitive organizational and financial records. Directory listing made the legacy file easier to discover.
 
 ### Phase 3 — Initial Access & SQL Injection
 
